@@ -1,0 +1,451 @@
+{
+    "meta": {
+        "name": "AC Diagnostic Engine",
+        "version": "1.0",
+        "language_priority": [
+            "ar",
+            "en"
+        ],
+        "source_intents": []
+    },
+    "diagnostic_rules": [
+        {
+            "id": "D001",
+            "category": "cooling",
+            "symptom": {
+                "ar": "التكيف شغال لكن التبريد ضعيف أو معدوم",
+                "en": "AC runs but cooling is weak or absent"
+            },
+            "potential_causes": [
+                {
+                    "id": "C001",
+                    "name": {
+                        "ar": "سداد الكابلري",
+                        "en": "Capillary Blockage"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "ضغط سحب منخفض",
+                            "المبخر عليه تلج أو جاف"
+                        ],
+                        "en": [
+                            "Low suction pressure",
+                            "Evaporator iced or dry"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تنظيف أو تغيير الكابلري + تفريغ الدائرة + شحن فريون",
+                        "en": "Clean/replace capillary + vacuum system + recharge refrigerant"
+                    }
+                },
+                {
+                    "id": "C002",
+                    "name": {
+                        "ar": "نقص الفريون",
+                        "en": "Low Refrigerant"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "الهواء الخارج غير بارد",
+                            "تلج على المواسير"
+                        ],
+                        "en": [
+                            "Warm air output",
+                            "Ice on pipes"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تحديد التسريب، إصلاحه، تفريغ، وإعادة شحن",
+                        "en": "Locate leak, repair, vacuum, and recharge"
+                    }
+                },
+                {
+                    "id": "C003",
+                    "name": {
+                        "ar": "فلتر متسخ",
+                        "en": "Dirty Filter"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "ضعف تدفق الهواء"
+                        ],
+                        "en": [
+                            "Restricted airflow"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تنظيف الفلاتر بالماء وتجفيفها",
+                        "en": "Wash filters and dry completely"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "D002",
+            "category": "noise",
+            "symptom": {
+                "ar": "صوت صفير من التكيف",
+                "en": "Whistling sound from AC"
+            },
+            "potential_causes": [
+                {
+                    "id": "C004",
+                    "name": {
+                        "ar": "سداد جزئي في الكابلري",
+                        "en": "Partial Capillary Blockage"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "الصوت واضح أثناء التشغيل"
+                        ],
+                        "en": [
+                            "Sound noticeable during operation"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "فحص الكابلري وضبط شحنة الفريون",
+                        "en": "Inspect capillary and adjust refrigerant charge"
+                    }
+                },
+                {
+                    "id": "C005",
+                    "name": {
+                        "ar": "نقص الفريون",
+                        "en": "Low Refrigerant"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "ضغط غير طبيعي"
+                        ],
+                        "en": [
+                            "Abnormal pressure"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "إصلاح التسريب وإعادة الشحن",
+                        "en": "Repair leak and recharge"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "D003",
+            "category": "noise",
+            "symptom": {
+                "ar": "صوت خبط أو تكة في التكييف",
+                "en": "Knocking or clicking noise from AC"
+            },
+            "potential_causes": [
+                {
+                    "id": "C006",
+                    "name": {
+                        "ar": "أجزاء غير ثابتة",
+                        "en": "Loose Internal Parts"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "الصوت عند التشغيل أو الإيقاف"
+                        ],
+                        "en": [
+                            "Noise at startup or shutdown"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تثبيت الأجزاء وفحص المروحة",
+                        "en": "Secure components and check fan"
+                    }
+                },
+                {
+                    "id": "C007",
+                    "name": {
+                        "ar": "ضغط غير منتظم",
+                        "en": "Irregular Pressure"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "بسبب سداد الكابلري"
+                        ],
+                        "en": [
+                            "Due to capillary blockage"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "فحص دائرة الفريون",
+                        "en": "Check refrigerant circuit"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "D004",
+            "category": "noise",
+            "symptom": {
+                "ar": "صوت فرقعة أو بلاستيك",
+                "en": "Cracking or plastic noise"
+            },
+            "potential_causes": [
+                {
+                    "id": "C008",
+                    "name": {
+                        "ar": "تمدد وانكماش البلاستيك",
+                        "en": "Plastic Expansion/Contraction"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "مع اختلاف درجات الحرارة"
+                        ],
+                        "en": [
+                            "Occurs with temperature changes"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "لا يوجد عطل (طبيعي)",
+                        "en": "No fault (Normal operation)"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "D005",
+            "category": "water",
+            "symptom": {
+                "ar": "التكيف بيسرب مياه",
+                "en": "AC leaking water"
+            },
+            "potential_causes": [
+                {
+                    "id": "C009",
+                    "name": {
+                        "ar": "انسداد خرطوم الصرف",
+                        "en": "Clogged Drain Hose"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "المية نازلة من الوحدة الداخلية"
+                        ],
+                        "en": [
+                            "Water dripping from indoor unit"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تنظيف خرطوم الصرف",
+                        "en": "Clean drain hose"
+                    }
+                },
+                {
+                    "id": "C010",
+                    "name": {
+                        "ar": "تركيب غير مناسب",
+                        "en": "Improper Installation"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "زاوية غير صحيحة"
+                        ],
+                        "en": [
+                            "Incorrect angle"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "إعادة ضبط مستوى الوحدة",
+                        "en": "Re-level the unit"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "D006",
+            "category": "power",
+            "symptom": {
+                "ar": "الكمبروسر مش شغال أو بيفصل",
+                "en": "Compressor not running or tripping"
+            },
+            "potential_causes": [
+                {
+                    "id": "C011",
+                    "name": {
+                        "ar": "تلف مكثف التشغيل",
+                        "en": "Faulty Start Capacitor"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "الكمبروسر بيزن"
+                        ],
+                        "en": [
+                            "Compressor humming"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "فحص واستبدال المكثف",
+                        "en": "Inspect and replace capacitor"
+                    }
+                },
+                {
+                    "id": "C012",
+                    "name": {
+                        "ar": "ضغط عالي",
+                        "en": "High Pressure"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "انسداد في الكابلري أو المكثف"
+                        ],
+                        "en": [
+                            "Blockage in capillary or condenser"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تنظيف المكثف وفحص الضغط",
+                        "en": "Clean condenser and check pressure"
+                    }
+                }
+            ]
+        },
+        {
+            "tag": "small_room_ac",
+            "patterns": {
+                "ar": [
+                    "مساحة الاوضة صغيرة",
+                    "غرفتي صغيرة",
+                    "الاوضة عندي صغيرة",
+                    "غرفة صغيرة"
+                ],
+                "en": [
+                    "my room is small",
+                    "small room",
+                    "small bedroom"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "إذا كانت الغرفة صغيرة (أقل من 12 متر مربع)، غالباً يكفي تكييف 1 أو 1.25 حصان لتبريدها بشكل جيد."
+                ],
+                "en": [
+                    "If the room is small (less than 12 square meters), a 1 to 1.25 HP AC is usually enough."
+                ]
+            }
+        },
+        {
+            "tag": "room_size_more",
+            "patterns": {
+                "ar": [
+                    "غرفتي 3 في 3",
+                    "غرفتي 3*3",
+                    "الاوضة 3 في 3",
+                    "غرفتي 3 في 4",
+                    "الاوضة 3 في 4",
+                    "غرفتي 4 في 4",
+                    "الاوضة 4 في 4",
+                    "غرفتي 4 في 5",
+                    "الاوضة 4 في 5",
+                    "غرفتي 5 في 5",
+                    "الاوضة 5 في 5",
+                    "غرفتي 6 في 4",
+                    "الاوضة 6 في 4",
+                    "غرفتي 20 في 20",
+                    "غرفتي 15 في 15",
+                    "مساحة الغرفة 16 متر",
+                    "مساحة الغرفة 20 متر",
+                    "مساحة الغرفة 25 متر",
+                    "مساحة الغرفة 30 متر"
+                ],
+                "en": [
+                    "room 3 by 3",
+                    "room 3x3",
+                    "room 3 by 4",
+                    "room 4 by 4",
+                    "room 4 by 5",
+                    "room 5 by 5",
+                    "room size 16 m",
+                    "room size 20 m",
+                    "room size 25 m",
+                    "room size 30 square meters"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "لتحديد قدرة التكييف المناسبة:\n\n• غرفة 9–12 متر → 1 حصان\n• غرفة 12–16 متر → 1.5 حصان\n• غرفة 16–24 متر → 2 حصان\n• غرفة 24–30 متر → 2.25 أو 2.5 حصان\n\nلو تحب أخبرني بمساحة الغرفة وسأرشح لك التكييف المناسب."
+                ],
+                "en": [
+                    "AC capacity guide:\n\n• 9–12 m² → 1 HP\n• 12–16 m² → 1.5 HP\n• 16–24 m² → 2 HP\n• 24–30 m² → 2.25–2.5 HP\n\nTell me your room size and I will recommend the right AC."
+                ]
+            }
+        },
+        {
+            "tag": "top_floor_installation",
+            "patterns": {
+                "ar": [
+                    "لو انا ساكن في الدور الاخير",
+                    "انا ساكن في الدور الاخير",
+                    "الشقة في الدور الاخير",
+                    "هل التكييف يشتغل كويس في الدور الاخير"
+                ],
+                "en": [
+                    "I live on the top floor",
+                    "apartment on the top floor",
+                    "AC on top floor"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "لو كنت ساكن في الدور الأخير، يفضل اختيار تكييف بقدرة أعلى قليلاً لأن الحرارة تكون أعلى. كما يفضل تركيب الوحدة الخارجية في مكان مظلل لتقليل الحمل الحراري."
+                ],
+                "en": [
+                    "If you live on the top floor, it is recommended to choose a slightly higher AC capacity because heat is usually higher. Installing the outdoor unit in a shaded area also helps improve performance."
+                ]
+            }
+        },
+        {
+            "id": "D007",
+            "category": "control",
+            "symptom": {
+                "ar": "الريموت مش شغال",
+                "en": "Remote control not working"
+            },
+            "potential_causes": [
+                {
+                    "id": "C013",
+                    "name": {
+                        "ar": "البطاريات ضعيفة",
+                        "en": "Weak Batteries"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "الريموت لا يستجيب"
+                        ],
+                        "en": [
+                            "Remote unresponsive"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تغيير البطاريات",
+                        "en": "Replace batteries"
+                    }
+                },
+                {
+                    "id": "C014",
+                    "name": {
+                        "ar": "حساس الاستقبال متسخ",
+                        "en": "Dirty Receiver Sensor"
+                    },
+                    "indicators": {
+                        "ar": [
+                            "الوحدة الداخلية لا تستقبل"
+                        ],
+                        "en": [
+                            "Indoor unit not receiving signal"
+                        ]
+                    },
+                    "solution": {
+                        "ar": "تنظيف حساس الاستقبال",
+                        "en": "Clean receiver sensor"
+                    }
+                }
+            ]
+        }
+    ],
+    "fallback_logic": {
+        "ar": "من فضلك اسأل عن أعطال أو صيانة التكيف.",
+        "en": "Please ask about AC faults or maintenance."
+    }
+}

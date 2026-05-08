@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AC Diagnostic Chatbot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <div class="memory-panel">
+            <div class="memory-panel-header">
+                <h3>Conversations</h3>
+                <button id="newChatBtn" class="memory-action-btn">New Chat</button>
+            </div>
+            <input type="text" id="memorySearch" placeholder="Search conversations...">
+            <button id="clearMemoryBtn" class="memory-action-btn memory-clear-btn">Clear Memory</button>
+            <div id="memory-list"></div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                AC Assistant
+                <div>
+                    <span class="toggle" id="colorCycle">🎨</span>
+                    <span class="toggle" id="toggleMode" style="margin-left: 10px;">🌙 / ☀️</span>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages"></div>
+
+            <div class="chat-input">
+                <input type="text" id="msg" placeholder="Type your message...">
+                <button id="sendBtn" type="button">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ✅ THIS LINE WAS MISSING - CRITICAL FIX -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

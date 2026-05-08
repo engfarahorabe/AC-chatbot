@@ -1,0 +1,1240 @@
+{
+    "bot_name": "AC Assistant",
+    "language_priority": [
+        "ar",
+        "en"
+    ],
+    "intents": [
+        {
+            "tag": "greeting",
+            "patterns": {
+                "ar": [
+                    "الو",
+                    "مرحبا",
+                    "اهلا",
+                    "السلام عليكم",
+                    "صباح الخير",
+                    "ازيك",
+                    "كيفك",
+                    "محتاج مساعده",
+                    "مساء الخير"
+                ],
+                "en": [
+                    "hello",
+                    "hi",
+                    "hey",
+                    "welcome",
+                    "good morning",
+                    "hiiiii",
+                    "good evening"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "مرحباً 👋 كيف يمكن المساعدة؟"
+                ],
+                "en": [
+                    "Hello 👋 How can I help you?"
+                ]
+            }
+        },
+        {
+            "tag": "thanks",
+            "patterns": {
+                "ar": [
+                    "شكرا",
+                    "شكراً",
+                    "متشكر",
+                    "تسلم",
+                    "ميرسي",
+                    "اوكي شكرا",
+                    "تمام شكرا"
+                ],
+                "en": [
+                    "thanks",
+                    "thank you",
+                    "thanks a lot",
+                    "ok thanks",
+                    "okay thanks",
+                    "thank you so much"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "العفو، أنا موجود لو حبيت أي مساعدة تانية في اختيار التكييف أو الصيانة."
+                ],
+                "en": [
+                    "You're welcome. I'm here if you want any more help with choosing, installing, or maintaining your AC."
+                ]
+            }
+        },
+        {
+            "tag": "goodbye",
+            "patterns": {
+                "ar": [
+                    "مع السلامة",
+                    "سلام",
+                    "باي",
+                    "اشوفك بعدين",
+                    "خلاص كده"
+                ],
+                "en": [
+                    "bye",
+                    "goodbye",
+                    "see you",
+                    "see you later",
+                    "that's all"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "مع السلامة، وأي وقت تحتاج مساعدة أنا موجود."
+                ],
+                "en": [
+                    "Goodbye. If you need anything later, I'm here to help."
+                ]
+            }
+        },
+        {
+            "tag": "buy_ac",
+            "patterns": {
+                "ar": [
+                    "عايز اشتري تكيف",
+                    "محتاج تكيف",
+                    "تنصحني بتكيف ايه"
+                ],
+                "en": [
+                    "i want to buy ac",
+                    "recommend ac",
+                    "which ac should i buy"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "ما هي الميزانية؟"
+                ],
+                "en": [
+                    "What is your budget?"
+                ]
+            },
+            "context_set": "asking_budget"
+        },
+        {
+            "tag": "no_budget",
+            "patterns": {
+                "ar": [
+                    "مش عارف",
+                    "معنديش ميزانية",
+                    "مش محدد",
+                    "مش متأكد",
+                    "مفيش",
+                    "قول انت"
+                ],
+                "en": [
+                    "i don't know",
+                    "no budget",
+                    "not sure",
+                    "you recommend"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "تمام 👍 هرشح لك أفضل اختيار: تكييف Inverter لأنه موفر في الكهرباء وأداؤه ممتاز."
+                ],
+                "en": [
+                    "No problem 👍 I recommend an Inverter AC. It is energy efficient and performs very well."
+                ]
+            },
+            "context_filter": "asking_budget"
+        },
+        {
+            "tag": "confirm_yes",
+            "patterns": {
+                "ar": [
+                    "تمام",
+                    "ماشي",
+                    "اوكي",
+                    "موافق"
+                ],
+                "en": [
+                    "ok",
+                    "okay",
+                    "yes",
+                    "sure"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "تمام 👍 قولي مساحة الغرفة عشان أساعدك تختار بدقة."
+                ],
+                "en": [
+                    "Great 👍 Tell me your room size so I can recommend the best option."
+                ]
+            },
+            "context_filter": "asking_budget",
+            "context_set": "asking_room"
+        },
+        {
+            "tag": "room_size",
+            "patterns": {
+                "ar": [
+                    "مساحة الغرفة",
+                    "الغرفة كام متر",
+                    "حجم الغرفة"
+                ],
+                "en": [
+                    "room size",
+                    "room dimensions",
+                    "room area"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "قولي مساحة الغرفة  وهل فيها شمس؟"
+                ],
+                "en": [
+                    "Tell me your room size  and if it's sunny."
+                ]
+            }
+        },
+        {
+            "tag": "start_diagnosis",
+            "patterns": {
+                "ar": [
+                    "التكيف بايظ",
+                    "في مشكلة في التكيف",
+                    "مش شغال كويس",
+                    "التكيف مش شغال"
+                ],
+                "en": [
+                    "i have a problem with my AC",
+                    "my ac is broken",
+                    "ac not working well",
+                    "there is a problem"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "تمام خلينا نحلها سوا 😊 هل التكيف بيبرد كويس ولا لا؟"
+                ],
+                "en": [
+                    "Let's fix it together 😊 Is the AC cooling properly or not?"
+                ]
+            },
+            "context_set": "step1"
+        },
+        {
+            "tag": "not_cooling",
+            "patterns": {
+                "ar": [
+                    "مش بيبرد",
+                    "ضعيف",
+                    "لا"
+                ],
+                "en": [
+                    "not cooling",
+                    "weak",
+                    "no"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "هل في هوا خارج من التكييف ولا مفيش؟"
+                ],
+                "en": [
+                    "Is there airflow coming out or no air at all?"
+                ]
+            },
+            "context_filter": "step1",
+            "context_set": "step2"
+        },
+        {
+            "tag": "no_air",
+            "patterns": {
+                "ar": [
+                    "مفيش هوا",
+                    "مش بيطلع هوا"
+                ],
+                "en": [
+                    "no air",
+                    "not blowing"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "غالباً الفلتر محتاج تنظيف أو المروحة فيها مشكلة. هل في صوت؟"
+                ],
+                "en": [
+                    "It is likely a dirty filter or fan issue. Do you hear noise?"
+                ]
+            },
+            "context_filter": "step2",
+            "context_set": "noise_check"
+        },
+        {
+            "tag": "air_not_cold",
+            "patterns": {
+                "ar": [
+                    "في هوا بس مش ساقع",
+                    "مش بارد",
+                    "في بس بسيط"
+                ],
+                "en": [
+                    "air but not cold",
+                    "not cold"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "هل في مية أو تلج على التكييف؟"
+                ],
+                "en": [
+                    "Do you see water or ice on the AC?"
+                ]
+            },
+            "context_filter": "step2",
+            "context_set": "leak_check"
+        },
+        {
+            "tag": "noise_yes",
+            "patterns": {
+                "ar": [
+                    "ايوه",
+                    "في صوت"
+                ],
+                "en": [
+                    "yes",
+                    "there is noise"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "نوع الصوت ايه؟ (صفير / زن / فرقعة)"
+                ],
+                "en": [
+                    "What kind of sound? (whistling / buzzing / cracking)"
+                ]
+            },
+            "context_filter": "noise_check",
+            "context_set": "noise_type"
+        },
+        {
+            "tag": "whistling",
+            "patterns": {
+                "ar": [
+                    "صفير"
+                ],
+                "en": [
+                    "whistling"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "ده غالباً فلتر محتاج تنظيف أو تسريب هوا."
+                ],
+                "en": [
+                    "This is usually a dirty filter or air leak."
+                ]
+            },
+            "context_filter": "noise_type"
+        },
+        {
+            "tag": "buzzing",
+            "patterns": {
+                "ar": [
+                    "زن"
+                ],
+                "en": [
+                    "buzzing"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "ده غالباً عطل كهربائي، يفضل تقفل التكييف وتتواصل مع فني."
+                ],
+                "en": [
+                    "This may be an electrical issue. Turn off the AC and contact a technician."
+                ]
+            },
+            "context_filter": "noise_type"
+        },
+        {
+            "tag": "cracking",
+            "patterns": {
+                "ar": [
+                    "فرقعة",
+                    "لو فرقعة",
+                    "في فرقعة",
+                    "صوت فرقعة"
+                ],
+                "en": [
+                    "cracking"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "ده طبيعي أحياناً بسبب تغير الحرارة."
+                ],
+                "en": [
+                    "This is sometimes normal due to temperature changes."
+                ]
+            },
+            "context_filter": "noise_type"
+        },
+        {
+            "tag": "leak",
+            "patterns": {
+                "ar": [
+                    "في مية",
+                    "بينزل مية",
+                    "في تلج"
+                ],
+                "en": [
+                    "water",
+                    "leak",
+                    "ice"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "غالباً انسداد تصريف أو نقص فريون."
+                ],
+                "en": [
+                    "This is usually a drainage blockage or low refrigerant."
+                ]
+            },
+            "context_filter": "leak_check"
+        },
+        {
+            "tag": "bad_smell",
+            "patterns": {
+                "ar": [
+                    "ريحة وحشة",
+                    "ريحة كريهة"
+                ],
+                "en": [
+                    "bad smell",
+                    "odor"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "غالباً بسبب تراكم بكتيريا أو اتساخ الفلتر."
+                ],
+                "en": [
+                    "Usually caused by bacteria buildup or dirty filters."
+                ]
+            }
+        },
+        {
+            "tag": "fan_problem",
+            "patterns": {
+                "ar": [
+                    "المروحة مش شغالة"
+                ],
+                "en": [
+                    "fan not working"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "قد تكون مشكلة في الموتور أو الكهرباء."
+                ],
+                "en": [
+                    "It could be a motor or electrical issue."
+                ]
+            }
+        },
+        {
+            "tag": "remote_problem",
+            "patterns": {
+                "ar": [
+                    "الريموت مش شغال",
+                    "الريموت لا يستجيب",
+                    "مش عارف اشغل التكيف بالريموت"
+                ],
+                "en": [
+                    "remote not working",
+                    "ac remote is not responding",
+                    "cannot control ac with remote"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "جرّبي تغيير بطاريات الريموت أولًا، ولو المشكلة مستمرة ممكن يكون فيه عطل في الريموت أو حساس الاستقبال."
+                ],
+                "en": [
+                    "Try replacing the remote batteries first. If the issue continues, the problem may be in the remote or the AC receiver sensor."
+                ]
+            }
+        },
+        {
+            "tag": "ac_cleaning_service",
+            "patterns": {
+                "ar": [
+                    "عايز انضف التكيف",
+                    "تنظيف التكيف",
+                    "محتاج خدمة تنظيف"
+                ],
+                "en": [
+                    "i want ac cleaning",
+                    "ac cleaning service",
+                    "need cleaning service"
+                ]
+            },
+            "responses": {
+                "ar": [
+                    "تنظيف التكيف يشمل الفلاتر والوحدة الداخلية والخارجية، ويفضل يتم بشكل دوري للحفاظ على كفاءة التبريد."
+                ],
+                "en": [
+                    "AC cleaning includes filters and indoor/outdoor unit cleaning, and regular cleaning helps keep cooling efficient."
+                ]
+            }
+        },
+        {
+            "tag": "best_ac_brands_egypt",
+            "patterns": {
+                "en": [
+                    "best ac brands in egypt",
+                    "what is the best ac",
+                    "best air conditioner brands",
+                    "which ac should i buy",
+                    "top ac brands egypt"
+                ],
+                "ar": [
+                    "ايه افضل انواع التكيفات",
+                    "افضل تكيف في مصر",
+                    "احسن ماركات التكييف",
+                    "ايه احسن نوع تكيف"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Here are the best AC brands in Egypt:\n- LG (energy efficient & quiet)\n- Sharp (reliable)\n- Carrier (premium performance)\n- Fresh & Tornado (budget-friendly)\n- Midea (good value)\n\nTell me your budget and room size for a better recommendation 👍"
+                ],
+                "ar": [
+                    "أفضل أنواع التكييفات في مصر:\n- LG (موفر كهرباء وهادي)\n- شارب (اعتمادية عالية)\n- كاريير (أفضل أداء)\n- فريش وتورنيدو (اقتصاديين)\n- ميديا (قيمة مقابل السعر)\n\nقولّي ميزانيتك ومساحة الغرفة وأنا أساعدك تختار 👍"
+                ]
+            }
+        },
+        {
+            "tag": "inverter_vs_normal",
+            "patterns": {
+                "en": [
+                    "difference between inverter and normal ac",
+                    "inverter vs normal ac",
+                    "which is better inverter or normal",
+                    "should i buy inverter ac",
+                    "what is inverter ac"
+                ],
+                "ar": [
+                    "ايه الفرق بين الانفرتر والعادي",
+                    "انفرتر ولا عادي",
+                    "ايه احسن انفرتر ولا عادي",
+                    "اشتري تكيف انفرتر ولا عادي",
+                    "يعني ايه تكيف انفرتر"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "🔹 Inverter AC:\n- Saves electricity ⚡\n- Quieter 🤫\n- Higher price 💰\n\n🔹 Normal AC:\n- Cheaper 💵\n- Consumes more electricity ⚡\n- Louder 🔊\n\n👉 If you use AC for long hours, inverter is better."
+                ],
+                "ar": [
+                    "🔹 التكييف الانفرتر:\n- موفر كهرباء ⚡\n- هادي 🤫\n- سعره أعلى 💰\n\n🔹 التكييف العادي:\n- أرخص 💵\n- بيستهلك كهرباء أكتر ⚡\n- صوته أعلى 🔊\n\n👉 لو هتشغليه ساعات طويلة، الانفرتر أفضل."
+                ]
+            }
+        },
+        {
+            "tag": "room_size_description",
+            "patterns": {
+                "en": [
+                    "small room",
+                    "my room is small",
+                    "not big",
+                    "medium room",
+                    "big room",
+                    "large room"
+                ],
+                "ar": [
+                    "غرفة صغيرة",
+                    "الاوضة صغيرة",
+                    "مش كبيرة",
+                    "غرفة متوسطة",
+                    "غرفة كبيرة",
+                    "واسعة"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Got it. Please send the room dimensions like 4x5 meters, or tell me the area in square meters."
+                ],
+                "ar": [
+                    "تمام. ابعتلي مقاس الغرفة مثل 4x5 متر، أو قولّي المساحة بالمتر المربع."
+                ]
+            },
+            "context_filter": "asking_room"
+        },
+        {
+            "tag": "ice_on_ac",
+            "patterns": {
+                "en": [
+                    "there is ice on my ac",
+                    "ac has ice",
+                    "frozen ac",
+                    "ice forming on ac",
+                    "why is my ac freezing",
+                    "ac covered with ice"
+                ],
+                "ar": [
+                    "في تلج على التكيف",
+                    "التكيف متلج",
+                    "فيه تلج جوا التكيف",
+                    "ليه التكيف بيعمل تلج",
+                    "التكيف مجمد"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Ice on your AC usually means low airflow or low refrigerant. Try cleaning the filters and make sure airflow is not blocked.",
+                    "AC freezing can be caused by dirty filters or gas issues. It's best to clean it first and call a technician if it continues."
+                ],
+                "ar": [
+                    "وجود تلج على التكييف غالبًا بسبب ضعف الهواء أو نقص الفريون. جرب تنظف الفلتر الأول.",
+                    "التكييف بيعمل تلج بسبب انسداد الفلتر أو مشكلة في الفريون. لو المشكلة مستمرة الأفضل تكلم فني."
+                ]
+            }
+        },
+        {
+            "tag": "ac_turns_on_off",
+            "patterns": {
+                "en": [
+                    "ac turns on and off",
+                    "ac keeps restarting",
+                    "ac turning off by itself",
+                    "ac not stable",
+                    "it keeps shutting down"
+                ],
+                "ar": [
+                    "التكيف بيفتح ويقفل",
+                    "التكيف بيفصل ويشتغل لوحده",
+                    "مش ثابت",
+                    "بيطفي لوحده",
+                    "بيفصل ويرجع يشتغل"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "This could be due to thermostat issues or overheating. Make sure filters are clean and airflow is good.",
+                    "Frequent on/off may mean sensor or electrical problem. Cleaning and checking settings may help."
+                ],
+                "ar": [
+                    "المشكلة دي ممكن تكون بسبب حساس الحرارة أو سخونة زيادة. تأكد إن الفلتر نظيف.",
+                    "الفصل والتشغيل المستمر ممكن يكون بسبب حساس أو مشكلة كهرباء. جرب التنظيف الأول."
+                ]
+            }
+        },
+        {
+            "tag": "high_power_consumption",
+            "patterns": {
+                "en": [
+                    "ac consumes too much electricity",
+                    "high electricity bill",
+                    "ac using too much power",
+                    "power consumption is high",
+                    "why my ac bill is high"
+                ],
+                "ar": [
+                    "التكيف بيستهلك كهرباء كتير",
+                    "الفاتورة عالية",
+                    "بيسحب كهرباء زيادة",
+                    "ليه التكيف بيستهلك كتير",
+                    "استهلاك عالي"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "High consumption can be due to old AC, dirty filters, or non-inverter models. Consider cleaning or using inverter AC.",
+                    "To reduce power usage, clean filters regularly and set temperature to 24-26°C."
+                ],
+                "ar": [
+                    "الاستهلاك العالي ممكن يكون بسبب تكييف قديم أو فلتر متسخ أو مش إنفرتر.",
+                    "لتقليل الاستهلاك، نظف الفلتر واضبط الحرارة على 24-26 درجة."
+                ]
+            }
+        },
+        {
+            "tag": "ac_not_working",
+            "patterns": {
+                "en": [
+                    "ac not working",
+                    "my ac is not turning on",
+                    "ac doesn't start",
+                    "air conditioner not working",
+                    "ac dead",
+                    "it won't turn on"
+                ],
+                "ar": [
+                    "التكيف مش شغال",
+                    "التكيف مش بيفتح",
+                    "مش راضي يشتغل",
+                    "التكيف فصل خالص",
+                    "مش بيقوم"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Check if the AC is plugged in and the remote batteries are working. Also check the circuit breaker.",
+                    "If your AC is not working at all, it could be power or internal issue. Try basic checks or call a technician."
+                ],
+                "ar": [
+                    "تأكد إن التكييف موصل بالكهرباء والريموت فيه بطارية، وكمان شيك على القاطع.",
+                    "لو التكييف مش شغال خالص ممكن تكون مشكلة كهرباء أو عطل داخلي. جرب الحاجات البسيطة أو كلم فني."
+                ]
+            }
+        },
+        {
+            "tag": "sun_exposure",
+            "patterns": {
+                "en": [
+                    "sunny room",
+                    "room has sun",
+                    "direct sunlight",
+                    "there is sun",
+                    "sun exposure"
+                ],
+                "ar": [
+                    "شمس",
+                    "الاوضه مشمسة",
+                    "الغرفة مشمسة",
+                    "في شمس",
+                    "قدام الشمس",
+                    "شمس مباشرة"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "If your room gets direct sunlight, you should choose a higher AC capacity than normal.",
+                    "Sun exposure increases heat, so it's better to go for a stronger AC."
+                ],
+                "ar": [
+                    "لو الغرفة فيها شمس مباشرة، لازم تختار تكييف بقدرة أعلى من الطبيعي.",
+                    "الشمس بتزود الحرارة، فالأفضل تختار تكييف أقوى شوية."
+                ]
+            }
+        },
+        {
+            "tag": "installation_service",
+            "patterns": {
+                "en": [
+                    "do you provide installation",
+                    "is there installation service",
+                    "can you install the ac",
+                    "who installs the ac",
+                    "do you offer installation"
+                ],
+                "ar": [
+                    "في خدمة تركيب",
+                    "هل في تركيب",
+                    "بتركبوا التكيف",
+                    "مين بيركب التكيف",
+                    "هل في خدمة تركيب التكيف"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Yes, most AC providers offer installation service. You can request it when purchasing.",
+                    "Installation is usually available through the seller or a certified technician."
+                ],
+                "ar": [
+                    "أيوه، أغلب الشركات بتوفر خدمة تركيب مع الشراء.",
+                    "ممكن تطلب خدمة التركيب من البائع أو فني معتمد."
+                ]
+            }
+        },
+        {
+            "tag": "installation_cost",
+            "patterns": {
+                "en": [
+                    "how much is installation",
+                    "installation cost",
+                    "price of installing ac",
+                    "how much to install ac",
+                    "ac installation price"
+                ],
+                "ar": [
+                    "سعر تركيب التكيف",
+                    "تكلفة التركيب",
+                    "التركيب بكام",
+                    "كام سعر تركيب التكيف",
+                    "التركيب بيكلف كام"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Installation usually costs between 500 to 1500 EGP depending on distance and materials.",
+                    "The cost varies based on pipe length and setup, but typically ranges from 500–1500 EGP."
+                ],
+                "ar": [
+                    "تكلفة التركيب غالبًا من 500 لـ 1500 جنيه حسب المسافة والخامات.",
+                    "السعر بيختلف حسب طول المواسير وطبيعة المكان، لكن في المتوسط من 500 لـ 1500 جنيه."
+                ]
+            }
+        },
+        {
+            "tag": "filter_cleaning",
+            "patterns": {
+                "en": [
+                    "how to clean ac filter",
+                    "filter cleaning",
+                    "dirty filter ac",
+                    "ac filter maintenance",
+                    "how often clean filter"
+                ],
+                "ar": [
+                    "تنظيف فلتر التكييف",
+                    "ازاي انضف الفلتر",
+                    "الفلتر متوسخ",
+                    "تنضيف فلتر التكييف",
+                    "انضف الفلتر كل قد ايه"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Clean the filter every 2–4 weeks by washing it with water and letting it dry.",
+                    "Dirty filters reduce cooling and airflow, so regular cleaning is important."
+                ],
+                "ar": [
+                    "يفضل تنظيف الفلتر كل 2 لـ 4 أسابيع بالمية وتركه ينشف كويس.",
+                    "الفلتر المتوسخ بيقلل التبريد وقوة الهواء، فلازم يتنضف باستمرار.",
+                    "افصل الكهرباء، فك الفلاتر، اغسلها بالمية وسيبها تنشف، وبعدها ركبها تاني.",
+                    "التنظيف يشمل الفلاتر، مسح الوحدة الداخلية، والتأكد من صرف المية."
+                ]
+            }
+        },
+        {
+            "tag": "maintenance_schedule",
+            "patterns": {
+                "en": [
+                    "how often should i maintain ac",
+                    "ac maintenance schedule",
+                    "when to service ac",
+                    "maintenance frequency",
+                    "how often clean and check ac"
+                ],
+                "ar": [
+                    "اصين التكييف كل قد ايه",
+                    "مواعيد صيانة التكييف",
+                    "امتى اعمل صيانة",
+                    "كل قد ايه التكييف يتنضف",
+                    "جدول صيانة التكييف"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Basic cleaning should be done monthly, while full maintenance is recommended every 6 months.",
+                    "Check filters regularly and schedule professional maintenance twice a year."
+                ],
+                "ar": [
+                    "تنظيف بسيط كل شهر، وصيانة كاملة كل 6 شهور.",
+                    "يفضل متابعة الفلاتر باستمرار وعمل صيانة شاملة مرتين في السنة."
+                ]
+            }
+        },
+        {
+            "tag": "installation_steps",
+            "patterns": {
+                "en": [
+                    "how to install ac",
+                    "installation steps",
+                    "steps to install air conditioner",
+                    "how ac installation works",
+                    "how to setup ac"
+                ],
+                "ar": [
+                    "ازاي اركب التكيف",
+                    "خطوات تركيب التكيف",
+                    "طريقة تركيب التكيف",
+                    "التركيب بيتم ازاي",
+                    "ازاي يتم تركيب التكيف"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "AC installation includes mounting the indoor unit, placing the outdoor unit, connecting pipes, and testing.",
+                    "The main steps are fixing the unit, connecting pipes, wiring, and checking cooling performance."
+                ],
+                "ar": [
+                    "تركيب التكيف بيشمل تثبيت الوحدة الداخلية، تركيب الخارجية، توصيل المواسير، واختبار التشغيل.",
+                    "الخطوات الأساسية هي تثبيت الجهاز، التوصيل، ثم اختبار التبريد."
+                ]
+            }
+        },
+        {
+            "tag": "ac_location",
+            "patterns": {
+                "en": [
+                    "where should i put the ac",
+                    "best place for ac",
+                    "ac placement",
+                    "where to install ac",
+                    "best location for air conditioner"
+                ],
+                "ar": [
+                    "احط التكيف فين",
+                    "افضل مكان للتكيف",
+                    "مكان التكيف في الغرفة",
+                    "اركب التكيف فين",
+                    "أفضل مكان لتركيب التكيف"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Place the AC high on the wall, away from direct sunlight and facing the center of the room.",
+                    "The best location is where air spreads evenly and away from heat sources."
+                ],
+                "ar": [
+                    "الأفضل تركب التكييف في مكان عالي وبعيد عن الشمس المباشرة ويكون في اتجاه منتصف الغرفة.",
+                    "اختار مكان يوزع الهواء بشكل متساوي وبعيد عن مصادر الحرارة."
+                ]
+            }
+        },
+        {
+            "tag": "need_technician_install",
+            "patterns": {
+                "en": [
+                    "do i need technician",
+                    "should i install it myself",
+                    "can i install ac alone",
+                    "is technician required",
+                    "can i setup ac by myself"
+                ],
+                "ar": [
+                    "هل لازم فني",
+                    "ينفع اركبه لوحدي",
+                    "محتاج فني تركيب",
+                    "هل أقدر أركب التكيف بنفسي",
+                    "لازم حد يركبه"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "It's recommended to use a technician to ensure proper installation and avoid damage.",
+                    "AC installation requires tools and experience, so it's better to hire a professional."
+                ],
+                "ar": [
+                    "الأفضل تستخدم فني عشان التركيب يكون صحيح وتتجنب أي مشاكل.",
+                    "تركيب التكييف محتاج خبرة وأدوات، فالأفضل تعتمد على متخصص."
+                ]
+            }
+        },
+        {
+            "tag": "compressor_problem",
+            "patterns": {
+                "en": [
+                    "ac not cooling at all",
+                    "no cooling even after long time",
+                    "ac working but no cold air",
+                    "outdoor unit not working",
+                    "ac makes noise and not cooling"
+                ],
+                "ar": [
+                    "التكييف شغال بس مش بيبرد خالص",
+                    "مفيش تبريد نهائي",
+                    "الوحدة الخارجية مش شغالة",
+                    "التكييف بيعمل صوت ومفيش تبريد",
+                    "التكييف مش بيبرد خالص"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "This could be a compressor issue. The compressor is responsible for cooling, so if it fails, no cold air is produced.",
+                    "It may be a compressor problem or related electrical issue. A technician should check it."
+                ],
+                "ar": [
+                    "ده ممكن يكون عطل في الكمبروسر، لأنه المسؤول عن التبريد.لازم تكلم فني",
+                    "غالبًا مشكلة في الكمبروسر أو الكهرباء، ويفضل فحصه بواسطة فني.لازم تكلم فني"
+                ]
+            }
+        },
+        {
+            "tag": "thermostat_problem",
+            "patterns": {
+                "en": [
+                    "ac turns on and off quickly",
+                    "temperature not stable",
+                    "ac not reaching desired temperature",
+                    "ac stops suddenly",
+                    "temperature control not working"
+                ],
+                "ar": [
+                    "التكييف بيفصل ويشتغل بسرعة",
+                    "درجة الحرارة مش ثابتة",
+                    "مش بيوصل لدرجة الحرارة المطلوبة",
+                    "بيفصل فجأة",
+                    "التحكم في الحرارة مش مظبوط"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "This could be a thermostat issue. It may not be reading the temperature correctly.",
+                    "The thermostat might be faulty or miscalibrated, affecting temperature control."
+                ],
+                "ar": [
+                    "ده ممكن يكون عيب في الثرموستات لأنه مش بيقيس الحرارة صح.لازم تكلم فني",
+                    "ممكن يكون الثرموستات محتاج ضبط أو فيه عطل.لازم تكلم فني"
+                ]
+            }
+        },
+        {
+            "tag": "power_issue",
+            "patterns": {
+                "en": [
+                    "ac not turning on",
+                    "no power in ac",
+                    "ac suddenly stopped",
+                    "remote not working ac",
+                    "ac doesn't start"
+                ],
+                "ar": [
+                    "التكييف مش شغال",
+                    "مش بيفتح",
+                    "فصل فجأة",
+                    "الريموت مش شغال",
+                    "مش بيدور"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "This might be a power issue. Check electricity, circuit breaker, and remote batteries.",
+                    "Make sure the AC is connected to power and there are no electrical faults."
+                ],
+                "ar": [
+                    "ده ممكن يكون مشكلة كهرباء، تأكد من الكهرباء أو الفيوز أو البطارية, ممكن تكلم فني",
+                    "راجع التوصيل الكهربائي والريموت."
+                ]
+            }
+        },
+        {
+            "tag": "lg_ac",
+            "patterns": {
+                "en": [
+                    "tell me about lg ac",
+                    "is lg ac good",
+                    "lg air conditioner review",
+                    "should i buy lg ac",
+                    "lg inverter ac"
+                ],
+                "ar": [
+                    "ايه رأيك في تكيف lg",
+                    "هل تكيف lg كويس",
+                    "عايز اعرف عن تكيف lg",
+                    "lg ولا كويس",
+                    "مميزات تكيف lg"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "LG ACs are known for strong performance, quiet operation, and excellent inverter technology that saves electricity.",
+                    "LG is a premium brand offering energy efficiency, durability, and smart features."
+                ],
+                "ar": [
+                    "تكييفات LG معروفة بأدائها القوي وهدوئها وتقنية الانفرتر اللي بتوفر كهرباء.",
+                    "LG من أفضل الماركات في الفئة العالية وبتقدم كفاءة عالية وعمر طويل."
+                ]
+            }
+        },
+        {
+            "tag": "sharp_ac",
+            "patterns": {
+                "en": [
+                    "tell me about sharp ac",
+                    "is sharp ac good",
+                    "sharp air conditioner review",
+                    "sharp or lg",
+                    "sharp plasmacluster ac"
+                ],
+                "ar": [
+                    "ايه رأيك في شارب",
+                    "هل تكيف شارب كويس",
+                    "مميزات تكيف شارب",
+                    "شارب ولا lg",
+                    "تكيف شارب بلازما"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Sharp ACs are reliable, long-lasting, and known for Plasmacluster technology for air purification.",
+                    "Sharp is a great mid-to-high range option with good performance and durability."
+                ],
+                "ar": [
+                    "تكييف شارب معروف بالاعتمادية وطول العمر وتقنية البلازما لتنقية الهواء.",
+                    "اختيار ممتاز في الفئة المتوسطة والعالية."
+                ]
+            }
+        },
+        {
+            "tag": "carrier_ac",
+            "patterns": {
+                "en": [
+                    "tell me about carrier ac",
+                    "is carrier ac good",
+                    "carrier air conditioner review",
+                    "carrier vs lg",
+                    "carrier premium ac"
+                ],
+                "ar": [
+                    "ايه رأيك في كاريير",
+                    "هل تكيف كاريير كويس",
+                    "مميزات تكيف كاريير",
+                    "كاريير ولا lg",
+                    "تكيف كاريير حلو"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Carrier is one of the strongest AC brands with powerful cooling and high durability.",
+                    "It is ideal for hot climates and heavy usage but usually more expensive."
+                ],
+                "ar": [
+                    "كاريير من أقوى الماركات في التبريد وبتستحمل الاستخدام الشديد.",
+                    "مناسبة للأجواء الحارة لكنها أغلى شوية."
+                ]
+            }
+        },
+        {
+            "tag": "tornado_ac",
+            "patterns": {
+                "en": [
+                    "tell me about tornado ac",
+                    "is tornado ac good",
+                    "tornado air conditioner review",
+                    "tornado vs fresh",
+                    "cheap ac tornado"
+                ],
+                "ar": [
+                    "ايه رأيك في تورنيدو",
+                    "هل تكيف تورنيدو كويس",
+                    "مميزات تورنيدو",
+                    "تورنيدو ولا فريش",
+                    "تكيف اقتصادي تورنيدو"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Tornado ACs are budget-friendly with decent performance for everyday use.",
+                    "Good choice if you want a reliable AC at a lower price."
+                ],
+                "ar": [
+                    "تورنيدو اختيار اقتصادي كويس للاستخدام اليومي.",
+                    "مناسب لو عايز سعر أقل مع أداء مقبول."
+                ]
+            }
+        },
+        {
+            "tag": "fresh_ac",
+            "patterns": {
+                "en": [
+                    "tell me about fresh ac",
+                    "is fresh ac good",
+                    "fresh air conditioner review",
+                    "fresh vs tornado",
+                    "fresh inverter ac"
+                ],
+                "ar": [
+                    "ايه رأيك في فريش",
+                    "هل تكيف فريش كويس",
+                    "مميزات فريش",
+                    "فريش ولا تورنيدو",
+                    "تكيف فريش انفرتر"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Fresh ACs are affordable and offer inverter options at a reasonable price.like artist rubby said fresh or not",
+                    "Good for budget users who want basic performance with some modern features."
+                ],
+                "ar": [
+                    "فريش اختيار اقتصادي وبيقدم انفرتر بسعر مناسب.على راي الفنانه روبي يإما فريش يا إما بلاش ",
+                    "مناسب لو عايز سعر قليل مع مميزات حديثة."
+                ]
+            }
+        },
+        {
+            "tag": "midea_ac",
+            "patterns": {
+                "en": [
+                    "tell me about midea ac",
+                    "is midea ac good",
+                    "midea air conditioner review",
+                    "midea vs sharp",
+                    "midea inverter"
+                ],
+                "ar": [
+                    "ايه رأيك في ميديا",
+                    "هل تكيف ميديا كويس",
+                    "مميزات ميديا",
+                    "ميديا ولا شارب",
+                    "تكيف ميديا انفرتر"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Midea offers good value for money with solid performance and affordable inverter models.",
+                    "It is a balanced option between price and performance."
+                ],
+                "ar": [
+                    "ميديا بتقدم قيمة مقابل السعر مع أداء جيد وخيارات انفرتر اقتصادية.",
+                    "اختيار متوازن بين السعر والأداء."
+                ]
+            }
+        },
+        {
+            "tag": "best_time_buy_ac",
+            "patterns": {
+                "en": [
+                    "When is the best time to buy AC?",
+                    "Best time to buy air conditioner",
+                    "When should I buy AC",
+                    "Is summer good to buy AC",
+                    "When are AC prices lowest",
+                    "Best season to buy AC"
+                ],
+                "ar": [
+                    "امتى احسن وقت اشتري تكيف",
+                    "افضل وقت لشراء تكيف",
+                    "اشتري التكيف امتى",
+                    "هل الصيف وقت مناسب لشراء التكيف",
+                    "امتى اسعار التكيف بتكون ارخص",
+                    "افضل موسم لشراء التكيف"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "The best time to buy an AC is during winter or early spring when demand is low and prices are cheaper.",
+                    "You can get better deals on ACs in off-season months like November to March.",
+                    "Avoid buying AC in peak summer because prices are higher due to high demand."
+                ],
+                "ar": [
+                    "أفضل وقت لشراء التكيف هو في الشتاء أو بداية الربيع لأن الطلب بيكون قليل والأسعار أرخص.",
+                    "تقدر تلاقي عروض أحسن في غير الموسم زي من نوفمبر لمارس.",
+                    "يفضل تبعد عن الشراء في الصيف لأن الأسعار بتكون أعلى بسبب زيادة الطلب."
+                ]
+            }
+        },
+        {
+            "tag": "fallback",
+            "patterns": {
+                "ar": [],
+                "en": []
+            },
+            "responses": {
+                "ar": [
+                    "من فضلك وضح سؤالك أكثر."
+                ],
+                "en": [
+                    "Please clarify your question."
+                ]
+            }
+        }
+    ]
+}
