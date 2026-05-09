@@ -55,15 +55,17 @@ def normalize_arabic_text(text: str) -> str:
     return normalized
 
 
-load_dotenv()
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///memory.db")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{os.path.join(BASE_DIR, 'memory.db')}")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash").strip()
-MISSED_QUESTIONS_FILE = os.getenv("MISSED_QUESTIONS_FILE", "missed_questions.txt")
+MISSED_QUESTIONS_FILE = os.getenv("MISSED_QUESTIONS_FILE", os.path.join(BASE_DIR, "missed_questions.txt"))
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
-with open("intents.json", "r", encoding="utf-8") as f:
+with open(os.path.join(BASE_DIR, "intents.json"), "r", encoding="utf-8") as f:
     intents_data = json.load(f)["intents"]
 
 
