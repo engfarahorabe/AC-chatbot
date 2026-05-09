@@ -12,7 +12,7 @@ import google.generativeai as genai
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from flask_cors import CORS
-from sqlalchemy import DateTime, Text, create_engine
+from sqlalchemy import DateTime, Text, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
@@ -868,12 +868,24 @@ class Memory(Base):
     __tablename__ = "memories"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(Text, default="guest")
     user_input: Mapped[str] = mapped_column(Text)
     diagnosis: Mapped[str] = mapped_column(Text)
     timestamp: Mapped[datetime.datetime] = mapped_column(DateTime, default=datetime.datetime.utcnow)
 
 
 Base.metadata.create_all(engine)
+
+
+def ensure_memory_schema():
+    inspector = inspect(engine)
+    columns = {column["name"] for column in inspector.get_columns("memories")}
+    if "user_id" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE memories ADD COLUMN user_id TEXT DEFAULT 'guest'"))
+
+
+ensure_memory_schema()
 
 
 class Negotiator:
@@ -1059,12 +1071,13 @@ class Chatbot:
             "ar": "مفهمتش السؤال بشكل كفاية. تقدر تسألني عن مشاكل التكييف أو الماركات أو التركيب أو الصيانة أو الشراء.",
         }
 
-    def get_response(self, user_input, user_id="guest"):
+    def get_response(self, user_input, user_id="guest", conversation_id=None):
         if not user_input.strip():
-            return self.fallback.get(conversation_languages.get(user_id, "en"), self.fallback["en"])
+            fallback = self.fallback.get(conversation_languages.get(user_id, "en"), self.fallback["en"])
+            return fallback, conversation_id
 
         if is_reset_command(user_input):
-            return self.reset_conversation(user_id)
+            return self.reset_conversation(user_id), None
 
         lang = resolve_language(user_input, user_id)
         message_parts = split_compound_message(user_input)
@@ -1080,17 +1093,17 @@ class Chatbot:
         if not responses:
             ai_response = ask_ai_fallback(user_input, lang)
             if ai_response:
-                self.save_memory(user_id, user_input, f"[AI_FALLBACK] {ai_response}")
-                return ai_response
+                memory_id = self.save_memory(user_id, user_input, f"[AI_FALLBACK] {ai_response}", conversation_id)
+                return ai_response, memory_id
 
             log_missed_question(user_input, lang, user_id)
             fallback = self.fallback.get(lang, self.fallback["en"])
-            self.save_memory(user_id, user_input, fallback)
-            return fallback
+            memory_id = self.save_memory(user_id, user_input, fallback, conversation_id)
+            return fallback, memory_id
 
         final_response = "\n\n".join(responses)
-        self.save_memory(user_id, user_input, final_response)
-        return final_response
+        memory_id = self.save_memory(user_id, user_input, final_response, conversation_id)
+        return final_response, memory_id
 
     def _get_single_response(self, user_input, user_id, lang):
         message_lower = user_input.lower()
@@ -1129,18 +1142,20 @@ class Chatbot:
 
         return None
 
-    def save_memory(self, user_id, user_input, diagnosis):
+    def save_memory(self, user_id, user_input, diagnosis, conversation_id=None):
         try:
             memory = None
-            memory_id = self.current_memory_ids.get(user_id)
+            memory_id = conversation_id or self.current_memory_ids.get(user_id)
             if memory_id is not None:
                 memory = self.session.get(Memory, memory_id)
+                if memory is not None and memory.user_id != user_id:
+                    memory = None
 
             formatted_user_input = f"User: {user_input}"
             formatted_diagnosis = f"Bot: {diagnosis}"
 
             if memory is None:
-                memory = Memory(user_input=formatted_user_input, diagnosis=formatted_diagnosis)
+                memory = Memory(user_id=user_id, user_input=formatted_user_input, diagnosis=formatted_diagnosis)
                 self.session.add(memory)
                 self.session.flush()
                 self.current_memory_ids[user_id] = memory.id
@@ -1150,9 +1165,12 @@ class Chatbot:
                 memory.timestamp = datetime.datetime.utcnow()
 
             self.session.commit()
+            self.current_memory_ids[user_id] = memory.id
+            return memory.id
         except Exception as exc:
             logging.error("Failed to save memory: %s", exc)
             self.session.rollback()
+            return conversation_id
 
     def reset_conversation(self, user_id="guest"):
         context_state.pop(user_id, None)
@@ -1161,11 +1179,18 @@ class Chatbot:
         self.current_memory_ids.pop(user_id, None)
         return "تم بدء محادثة جديدة. ازاي اقدر اساعدك؟"
 
-    def get_all_memories(self, limit=50):
-        memories = self.session.query(Memory).order_by(Memory.timestamp.desc()).limit(limit).all()
+    def get_all_memories(self, user_id="guest", limit=50):
+        memories = (
+            self.session.query(Memory)
+            .filter(Memory.user_id == user_id)
+            .order_by(Memory.timestamp.desc())
+            .limit(limit)
+            .all()
+        )
         return [
             {
                 "id": memory.id,
+                "user_id": memory.user_id,
                 "input": memory.user_input,
                 "diagnosis": memory.diagnosis,
                 "timestamp": memory.timestamp.isoformat(),
@@ -1173,11 +1198,11 @@ class Chatbot:
             for memory in memories
         ]
 
-    def clear_memories(self):
+    def clear_memories(self, user_id="guest"):
         try:
-            self.session.query(Memory).delete()
+            self.session.query(Memory).filter(Memory.user_id == user_id).delete()
             self.session.commit()
-            self.current_memory_ids.clear()
+            self.current_memory_ids.pop(user_id, None)
             return True
         except Exception as exc:
             logging.error("Failed to clear memories: %s", exc)
@@ -1203,21 +1228,29 @@ def chat():
     data = request.get_json(silent=True) or {}
     message = str(data.get("message", "")).strip()
     user_id = str(data.get("user_id", "guest")).strip() or "guest"
+    conversation_id = data.get("conversation_id")
+    if conversation_id in ("", None):
+        conversation_id = None
+    elif isinstance(conversation_id, str) and conversation_id.isdigit():
+        conversation_id = int(conversation_id)
 
     logging.info("User %s: %s", user_id, message)
-    reply = chatbot.get_response(message, user_id)
+    reply, saved_conversation_id = chatbot.get_response(message, user_id, conversation_id)
     logging.info("Bot: %s", reply)
-    return jsonify({"response": reply})
+    return jsonify({"response": reply, "conversation_id": saved_conversation_id})
 
 
 @app.route("/memories")
 def memories(): 
-    return jsonify(chatbot.get_all_memories())
+    user_id = str(request.args.get("user_id", "guest")).strip() or "guest"
+    return jsonify(chatbot.get_all_memories(user_id=user_id))
 
 
 @app.route("/memories/clear", methods=["POST"])
 def clear_memories():
-    success = chatbot.clear_memories()
+    data = request.get_json(silent=True) or {}
+    user_id = str(data.get("user_id", "guest")).strip() or "guest"
+    success = chatbot.clear_memories(user_id=user_id)
     status_code = 200 if success else 500
     return jsonify({"message": "Memory cleared" if success else "Error clearing memory"}), status_code
 

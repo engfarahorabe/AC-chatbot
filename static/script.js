@@ -12,9 +12,12 @@ const colors = ["#101828", "#1d4ed8", "#c2410c", "#0f766e"];
 let colorIndex = 0;
 let userId = localStorage.getItem("user_id") || `user_${Date.now()}`;
 let conversations = [];
-let activeConversationId = null;
+let activeConversationId = localStorage.getItem("active_conversation_id");
+activeConversationId = activeConversationId ? Number(activeConversationId) : null;
 
 localStorage.setItem("user_id", userId);
+
+const hasArabic = text => /[\u0600-\u06FF]/.test(text);
 
 const escapeHtml = text => {
     const div = document.createElement("div");
@@ -26,6 +29,7 @@ const addMessage = (text, className) => {
     const msgDiv = document.createElement("div");
     msgDiv.className = `message ${className}`;
     msgDiv.innerText = text;
+    msgDiv.dir = hasArabic(text) ? "rtl" : "ltr";
     chatMessages.appendChild(msgDiv);
     chatMessages.scrollTop = chatMessages.scrollHeight;
 };
@@ -41,6 +45,7 @@ const renderTranscript = conversation => {
         const className = turn.role === "user" ? "user-msg" : "bot-msg";
         addMessage(turn.text, className);
     });
+    chatMessages.scrollTop = chatMessages.scrollHeight;
 };
 
 const parseConversation = memory => {
@@ -110,6 +115,7 @@ const renderConversationList = items => {
 
         button.onclick = () => {
             activeConversationId = conversation.id;
+            localStorage.setItem("active_conversation_id", String(activeConversationId));
             renderConversationList(filterConversations(memorySearch.value));
             renderTranscript(conversation);
         };
@@ -131,13 +137,14 @@ const filterConversations = searchValue => {
 };
 
 const loadMemoryList = () => {
-    fetch("/memories")
+    fetch(`/memories?user_id=${encodeURIComponent(userId)}`)
         .then(res => res.json())
         .then(data => {
             conversations = data.map(parseConversation);
 
             if (!activeConversationId && conversations.length) {
                 activeConversationId = conversations[0].id;
+                localStorage.setItem("active_conversation_id", String(activeConversationId));
             }
 
             const visibleConversations = filterConversations(memorySearch.value);
@@ -146,6 +153,11 @@ const loadMemoryList = () => {
             const activeConversation = conversations.find(conversation => conversation.id === activeConversationId);
             if (activeConversation) {
                 renderTranscript(activeConversation);
+            } else if (conversations.length) {
+                activeConversationId = conversations[0].id;
+                localStorage.setItem("active_conversation_id", String(activeConversationId));
+                renderConversationList(visibleConversations);
+                renderTranscript(conversations[0]);
             }
         })
         .catch(() => {
@@ -164,6 +176,7 @@ const startNewChat = () => {
     })
         .finally(() => {
             activeConversationId = null;
+            localStorage.removeItem("active_conversation_id");
             chatMessages.innerHTML = "";
             inputEl.value = "";
             inputEl.focus();
@@ -172,10 +185,15 @@ const startNewChat = () => {
 };
 
 const clearMemory = () => {
-    fetch("/memories/clear", { method: "POST" })
+    fetch("/memories/clear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId }),
+    })
         .then(res => res.json())
         .then(data => {
             activeConversationId = null;
+            localStorage.removeItem("active_conversation_id");
             conversations = [];
             chatMessages.innerHTML = "";
             alert(data.message);
@@ -203,11 +221,16 @@ const send = () => {
         body: JSON.stringify({
             message,
             user_id: userId,
+            conversation_id: activeConversationId,
         }),
     })
         .then(res => res.json())
         .then(data => {
             typingDiv.remove();
+            if (data.conversation_id) {
+                activeConversationId = Number(data.conversation_id);
+                localStorage.setItem("active_conversation_id", String(activeConversationId));
+            }
             addMessage(data.response, "bot-msg");
             loadMemoryList();
         })
@@ -227,6 +250,10 @@ window.onload = () => {
 
     loadMemoryList();
 };
+
+inputEl.addEventListener("input", () => {
+    inputEl.dir = hasArabic(inputEl.value) ? "rtl" : "ltr";
+});
 
 inputEl.addEventListener("keypress", event => {
     if (event.key === "Enter") {
