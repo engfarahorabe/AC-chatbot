@@ -1,4 +1,5 @@
-flask
-flask-cors
+fastapi
 google-generativeai
 python-dotenv
+sqlalchemy
+uvicorn[standard]

@@ -8,12 +8,18 @@ import string
 from collections import defaultdict
 from difflib import SequenceMatcher
 
-import google.generativeai as genai
-from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
-from flask_cors import CORS
 from sqlalchemy import DateTime, Text, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    load_dotenv = None
+
+try:
+    import google.generativeai as genai
+except ImportError:
+    genai = None
 
 
 def similarity(a: str, b: str) -> float:
@@ -57,11 +63,13 @@ def normalize_arabic_text(text: str) -> str:
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-load_dotenv(os.path.join(BASE_DIR, ".env"))
+if load_dotenv is not None:
+    load_dotenv(os.path.join(BASE_DIR, ".env"))
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{os.path.join(BASE_DIR, 'memory.db')}")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash").strip()
 MISSED_QUESTIONS_FILE = os.getenv("MISSED_QUESTIONS_FILE", os.path.join(BASE_DIR, "missed_questions.txt"))
+LEARNED_ANSWERS_FILE = os.getenv("LEARNED_ANSWERS_FILE", os.path.join(BASE_DIR, "learned_answers.json"))
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
@@ -122,7 +130,7 @@ intents_data = sort_intents(intents_data)
 context_state = {}
 conversation_languages = {}
 
-if GEMINI_API_KEY:
+if GEMINI_API_KEY and genai is not None:
     genai.configure(api_key=GEMINI_API_KEY)
 
 
@@ -207,7 +215,7 @@ def get_room_clarification_response(lang: str) -> str:
     return responses[lang]
 
 
-def parse_room_size(message: str):
+def parse_room_size(message: str, assume_area: bool = False):
     normalized_message = message.lower().replace("×", "x")
     dimension_match = re.search(r"(\d+)\s*(?:x|\*|by)\s*(\d+)", normalized_message)
     if dimension_match:
@@ -233,7 +241,7 @@ def parse_room_size(message: str):
         "متر مربع",
         "مساحة",
     ]
-    if len(numbers) == 1 and any(keyword in normalized_message for keyword in area_keywords):
+    if len(numbers) == 1 and (assume_area or any(keyword in normalized_message for keyword in area_keywords)):
         return {"kind": "area", "area": numbers[0]}
 
     return None
@@ -272,7 +280,7 @@ def get_noise_summary_response(lang: str) -> str:
 
 
 def ask_ai_fallback(user_input: str, lang: str):
-    if not GEMINI_API_KEY:
+    if not GEMINI_API_KEY or genai is None:
         return None
 
     system_prompt = (
@@ -306,6 +314,170 @@ def log_missed_question(user_input: str, lang: str, user_id: str):
             file.write(f"{timestamp}\t{user_id}\t{lang}\t{user_input}\n")
     except Exception as exc:
         logging.error("Failed to log missed question: %s", exc)
+
+
+def read_missed_questions():
+    if not os.path.exists(MISSED_QUESTIONS_FILE):
+        return []
+
+    missed_questions = []
+    with open(MISSED_QUESTIONS_FILE, "r", encoding="utf-8") as file:
+        for index, line in enumerate(file, start=1):
+            row = line.rstrip("\n")
+            if not row.strip():
+                continue
+
+            parts = row.split("\t", 3)
+            if len(parts) != 4:
+                missed_questions.append({
+                    "id": index,
+                    "timestamp": None,
+                    "user_id": None,
+                    "language": None,
+                    "question": row,
+                })
+                continue
+
+            timestamp, user_id, lang, question = parts
+            missed_questions.append({
+                "id": index,
+                "timestamp": timestamp,
+                "user_id": user_id,
+                "language": lang,
+                "question": question,
+            })
+
+    return missed_questions
+
+
+def normalize_question_for_lookup(question: str) -> str:
+    return clean_text(normalize_arabic_text(question))
+
+
+def load_learned_answers():
+    if not os.path.exists(LEARNED_ANSWERS_FILE):
+        return []
+
+    try:
+        with open(LEARNED_ANSWERS_FILE, "r", encoding="utf-8") as file:
+            data = json.load(file)
+    except (json.JSONDecodeError, OSError) as exc:
+        logging.error("Failed to load learned answers: %s", exc)
+        return []
+
+    if not isinstance(data, list):
+        return []
+
+    return data
+
+
+def save_learned_answers(answers):
+    with open(LEARNED_ANSWERS_FILE, "w", encoding="utf-8") as file:
+        json.dump(answers, file, ensure_ascii=False, indent=4)
+
+
+def remove_missed_question(question: str):
+    if not os.path.exists(MISSED_QUESTIONS_FILE):
+        return
+
+    question_key = normalize_question_for_lookup(question)
+    kept_lines = []
+
+    with open(MISSED_QUESTIONS_FILE, "r", encoding="utf-8") as file:
+        for line in file:
+            row = line.rstrip("\n")
+            parts = row.split("\t", 3)
+            saved_question = parts[3] if len(parts) == 4 else row
+            if normalize_question_for_lookup(saved_question) != question_key:
+                kept_lines.append(line)
+
+    with open(MISSED_QUESTIONS_FILE, "w", encoding="utf-8") as file:
+        file.writelines(kept_lines)
+
+
+def find_learned_answer(user_input: str, lang: str):
+    input_key = normalize_question_for_lookup(user_input)
+    best_answer = None
+    best_score = 0
+
+    for item in load_learned_answers():
+        question = str(item.get("question", ""))
+        answer = str(item.get("answer", ""))
+        answer_lang = str(item.get("language", "")).lower()
+
+        if not question or not answer:
+            continue
+
+        if answer_lang and answer_lang != lang:
+            continue
+
+        question_key = normalize_question_for_lookup(question)
+        if not question_key:
+            continue
+
+        score = similarity(input_key, question_key)
+        if input_key == question_key:
+            score = 1
+
+        if score > best_score:
+            best_score = score
+            best_answer = answer
+
+    return best_answer if best_score >= 0.78 else None
+
+
+def add_answer_for_missed_question(question: str, answer: str, lang: str):
+    global intents_data
+
+    lang = lang if lang in {"en", "ar"} else detect_language(question)
+    intents_path = os.path.join(BASE_DIR, "intents.json")
+    question_key = normalize_question_for_lookup(question)
+
+    learned_answers = load_learned_answers()
+    updated_existing_answer = False
+    for item in learned_answers:
+        if normalize_question_for_lookup(str(item.get("question", ""))) == question_key:
+            item["question"] = question
+            item["answer"] = answer
+            item["language"] = lang
+            item["updated_at"] = datetime.datetime.utcnow().isoformat()
+            updated_existing_answer = True
+            break
+
+    if not updated_existing_answer:
+        learned_answers.append({
+            "question": question,
+            "answer": answer,
+            "language": lang,
+            "created_at": datetime.datetime.utcnow().isoformat(),
+        })
+
+    save_learned_answers(learned_answers)
+    remove_missed_question(question)
+
+    with open(intents_path, "r", encoding="utf-8") as file:
+        data = json.load(file)
+
+    timestamp = datetime.datetime.utcnow().strftime("%Y%m%d%H%M%S")
+    learned_intent = {
+        "tag": f"learned_{timestamp}",
+        "patterns": {
+            "en": [question] if lang == "en" else [],
+            "ar": [question] if lang == "ar" else [],
+        },
+        "responses": {
+            "en": [answer],
+            "ar": [answer],
+        },
+    }
+
+    data.setdefault("intents", []).append(learned_intent)
+
+    with open(intents_path, "w", encoding="utf-8") as file:
+        json.dump(data, file, ensure_ascii=False, indent=4)
+
+    intents_data = sort_intents(data["intents"])
+    return learned_intent
 
 
 def is_reset_command(user_input: str) -> bool:
@@ -516,7 +688,7 @@ def get_room_clarification_response(lang: str) -> str:
     return responses[lang]
 
 
-def parse_room_size(message: str):
+def parse_room_size(message: str, assume_area: bool = False):
     normalized_message = normalize_arabic_text(message.lower())
     normalized_message = normalized_message.replace("×", "x").replace("أ—", "x")
     normalized_message = re.sub(r"\s+", " ", normalized_message).strip()
@@ -551,7 +723,7 @@ def parse_room_size(message: str):
         "مساحة",
         "المساحة",
     ]
-    if len(numbers) == 1 and any(keyword in normalized_message for keyword in area_keywords):
+    if len(numbers) == 1 and (assume_area or any(keyword in normalized_message for keyword in area_keywords)):
         return {"kind": "area", "area": numbers[0]}
 
     return None
@@ -1108,6 +1280,10 @@ class Chatbot:
     def _get_single_response(self, user_input, user_id, lang):
         message_lower = user_input.lower()
 
+        learned_answer = find_learned_answer(user_input, lang)
+        if learned_answer:
+            return learned_answer
+
         intent_reply = match_intent(user_input, lang, user_id)
         if intent_reply:
             return intent_reply
@@ -1210,50 +1386,5 @@ class Chatbot:
             return False
 
 
-app = Flask(__name__)
-CORS(app)
-
-chatbot = Chatbot()
-
-
-@app.route("/")
-def index():
-    return render_template("index.html")
-
-
-
-
-@app.route("/chat", methods=["POST"])
-def chat():
-    data = request.get_json(silent=True) or {}
-    message = str(data.get("message", "")).strip()
-    user_id = str(data.get("user_id", "guest")).strip() or "guest"
-    conversation_id = data.get("conversation_id")
-    if conversation_id in ("", None):
-        conversation_id = None
-    elif isinstance(conversation_id, str) and conversation_id.isdigit():
-        conversation_id = int(conversation_id)
-
-    logging.info("User %s: %s", user_id, message)
-    reply, saved_conversation_id = chatbot.get_response(message, user_id, conversation_id)
-    logging.info("Bot: %s", reply)
-    return jsonify({"response": reply, "conversation_id": saved_conversation_id})
-
-
-@app.route("/memories")
-def memories(): 
-    user_id = str(request.args.get("user_id", "guest")).strip() or "guest"
-    return jsonify(chatbot.get_all_memories(user_id=user_id))
-
-
-@app.route("/memories/clear", methods=["POST"])
-def clear_memories():
-    data = request.get_json(silent=True) or {}
-    user_id = str(data.get("user_id", "guest")).strip() or "guest"
-    success = chatbot.clear_memories(user_id=user_id)
-    status_code = 200 if success else 500
-    return jsonify({"message": "Memory cleared" if success else "Error clearing memory"}), status_code
-
-
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)), debug=False)
+    print("This project now uses FastAPI. Run: uvicorn main:app --reload")
