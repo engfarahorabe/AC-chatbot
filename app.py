@@ -17,7 +17,7 @@ except ImportError:
     load_dotenv = None
 
 try:
-    import google.generativeai as genai
+    import google.genai as genai
 except ImportError:
     genai = None
 
@@ -58,6 +58,20 @@ def normalize_arabic_text(text: str) -> str:
         if normalized.startswith(prefix):
             normalized = normalized[len(prefix):].strip()
 
+    return normalized
+
+
+def normalize_user_text(text: str) -> str:
+    normalized = normalize_arabic_text(text)
+    extra_replacements = {
+        "تكيف": "تكييف",
+        "التكيف": "التكييف",
+        "الدوريه": "الدورية",
+        "الصيانات": "الصيانة",
+        "غرفه": "غرفة",
+    }
+    for source, target in extra_replacements.items():
+        normalized = normalized.replace(source, target)
     return normalized
 
 
@@ -120,6 +134,8 @@ def sort_intents(intents):
         "tornado_ac",
         "fresh_ac",
         "midea_ac",
+        "room_capacity_help",
+        "maintenance_schedule_help",
         "fallback",
     ]
     priority_lookup = {tag: index for index, tag in enumerate(priority_order)}
@@ -351,7 +367,7 @@ def read_missed_questions():
 
 
 def normalize_question_for_lookup(question: str) -> str:
-    return clean_text(normalize_arabic_text(question))
+    return clean_text(normalize_user_text(question))
 
 
 def load_learned_answers():
@@ -560,7 +576,7 @@ def match_intent(user_input: str, lang: str, user_id: str = "guest"):
             continue
         patterns = intent.get("patterns", {}).get(lang, [])
         for pattern in patterns:
-            pattern_clean = clean_text(normalize_arabic_text(pattern))
+            pattern_clean = clean_text(normalize_user_text(pattern))
             if pattern_clean and pattern_clean in user_input_clean:
                 if "context_set" in intent:
                     context_state[user_id] = intent["context_set"]
@@ -612,7 +628,7 @@ def match_intent(user_input: str, lang: str, user_id: str = "guest"):
             continue
         patterns = intent.get("patterns", {}).get(lang, [])
         for pattern in patterns:
-            pattern_clean = clean_text(normalize_arabic_text(pattern))
+            pattern_clean = clean_text(normalize_user_text(pattern))
             score = similarity(user_input_clean, pattern_clean)
             if score > highest_score:
                 highest_score = score
@@ -688,8 +704,64 @@ def get_room_clarification_response(lang: str) -> str:
     return responses[lang]
 
 
+def get_maintenance_schedule_response(lang: str) -> str:
+    responses = {
+        "en": (
+            "For regular AC care, clean the filters every 2 to 4 weeks, do a basic check monthly, "
+            "and schedule a full maintenance service every 6 months. If the AC is used heavily, "
+            "check it more often."
+        ),
+        "ar": (
+            "يفضل تنظيف الفلاتر كل 2 إلى 4 أسابيع، ومراجعة بسيطة كل شهر، وصيانة كاملة كل 6 شهور. "
+            "ولو التكييف شغال لفترات طويلة، الأفضل تتابعه بشكل أكثر انتظامًا."
+        ),
+    }
+    return responses[lang]
+
+
+def is_room_capacity_question(user_input: str) -> bool:
+    normalized = normalize_user_text(user_input)
+    keywords = [
+        "كام حصان",
+        "حصان",
+        "hp",
+        "قدرة",
+        "سعة",
+        "يتحتاج",
+        "يحتاج",
+        "هتحتاج",
+        "احسبلي",
+        "احسبي",
+        "احسب",
+        "تكيف",
+        "تكييف",
+        "room size",
+        "room area",
+        "capacity",
+    ]
+    return any(keyword in normalized for keyword in keywords)
+
+
+def is_maintenance_question(user_input: str) -> bool:
+    normalized = normalize_user_text(user_input)
+    keywords = [
+        "الصيانة",
+        "صيانة",
+        "الصيانات",
+        "الدورية",
+        "الدوريه",
+        "maintenance",
+        "maintain",
+        "service ac",
+        "maintenance schedule",
+        "مواعيد الصيانة",
+        "اعمل الصيانة",
+    ]
+    return any(keyword in normalized for keyword in keywords)
+
+
 def parse_room_size(message: str, assume_area: bool = False):
-    normalized_message = normalize_arabic_text(message.lower())
+    normalized_message = normalize_user_text(message.lower())
     normalized_message = normalized_message.replace("×", "x").replace("أ—", "x")
     normalized_message = re.sub(r"\s+", " ", normalized_message).strip()
 
@@ -897,7 +969,7 @@ def parse_room_size(message: str, assume_area: bool = False):
 
 
 def match_intent(user_input: str, lang: str, user_id: str = "guest"):
-    user_input_clean = clean_text(normalize_arabic_text(user_input))
+    user_input_clean = clean_text(normalize_user_text(user_input))
     logging.info("Matching intent for: %s", user_input)
 
     current_context = context_state.get(user_id)
@@ -1283,6 +1355,15 @@ class Chatbot:
         learned_answer = find_learned_answer(user_input, lang)
         if learned_answer:
             return learned_answer
+
+        if is_room_capacity_question(user_input):
+            inferred_room_size = parse_room_size(user_input, assume_area=True)
+            if inferred_room_size is not None:
+                return build_room_size_response(inferred_room_size, lang, user_input)
+            return get_room_clarification_response(lang)
+
+        if is_maintenance_question(user_input):
+            return get_maintenance_schedule_response(lang)
 
         intent_reply = match_intent(user_input, lang, user_id)
         if intent_reply:

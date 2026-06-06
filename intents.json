@@ -1222,6 +1222,65 @@
             }
         },
         {
+            "tag": "room_capacity_help",
+            "patterns": {
+                "en": [
+                    "how many hp for my room",
+                    "what hp do i need",
+                    "ac capacity for room",
+                    "room horsepower",
+                    "air conditioner size for room"
+                ],
+                "ar": [
+                    "احسبلي الغرفة هتحتاج تكييف كام حصان",
+                    "احسبلي المكان هيحتاج تكييف كام حصان",
+                    "التكييف كام حصان للغرفة",
+                    "التكيف كام حصان للمكان",
+                    "المكان يحتاج كام حصان",
+                    "الغرفة هتحتاج كام حصان",
+                    "التكييف كام حصان",
+                    "كام حصان للغرفة"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "Send me the room dimensions like 4x5 meters or the area in square meters, and I will calculate the right AC capacity for you."
+                ],
+                "ar": [
+                    "ابعتلي مقاس الغرفة مثل 4x5 متر أو المساحة بالمتر المربع، وأنا أحسب لك القدرة المناسبة بالحصان."
+                ]
+            }
+        },
+        {
+            "tag": "maintenance_schedule_help",
+            "patterns": {
+                "en": [
+                    "what maintenance should i do",
+                    "ac maintenance schedule",
+                    "regular ac maintenance",
+                    "how often should i service ac",
+                    "what should i clean regularly"
+                ],
+                "ar": [
+                    "ايه الصيانات الدورية اللي اعملها",
+                    "الصيانات الدورية",
+                    "الصيانات الدوريه",
+                    "الصيانة الدورية للتكييف",
+                    "اعمل الصيانة كل قد ايه",
+                    "امتى اعمل صيانة",
+                    "مواعيد صيانة التكييف"
+                ]
+            },
+            "responses": {
+                "en": [
+                    "For regular AC care, clean the filters every 2 to 4 weeks, do a basic check monthly, and schedule a full maintenance service every 6 months."
+                ],
+                "ar": [
+                    "يفضل تنظيف الفلاتر كل 2 إلى 4 أسابيع، ومراجعة بسيطة كل شهر، وصيانة كاملة كل 6 شهور."
+                ]
+            }
+        },
+        {
             "tag": "fallback",
             "patterns": {
                 "ar": [],
